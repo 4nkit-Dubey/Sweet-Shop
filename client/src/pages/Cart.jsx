@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { RiDeleteBin5Line } from "react-icons/ri";
 import CartTotal from "../components/CartTotal";
 import { getOptionPrice } from "../utils/pricing";
+import { isNonDeliverableProduct } from "../utils/delivery";
 
 const Cart = () => {
   const { products, currency, cartItem, updateQuantity } =
@@ -66,11 +67,16 @@ const Cart = () => {
                   );
                   if (!productData) return null;
                   const unitPrice = getOptionPrice(productData, item.size);
+                  const isNonDeliverable = isNonDeliverableProduct(productData);
 
                   return (
                     <div
                       key={index}
-                      className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm transition-all duration-300 hover:border-[#a5faf7]/25 hover:bg-white/[0.07] sm:gap-5 sm:p-5"
+                      className={`flex gap-3 rounded-2xl border p-4 backdrop-blur-sm transition-all duration-300 sm:gap-5 sm:p-5 ${
+                        isNonDeliverable
+                          ? "border-red-400/45 bg-red-500/10 hover:border-red-300/60 hover:bg-red-500/15"
+                          : "border-white/10 bg-white/5 hover:border-[#a5faf7]/25 hover:bg-white/[0.07]"
+                      }`}
                     >
                       {/* Product Image */}
                       <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/5 sm:h-24 sm:w-24">

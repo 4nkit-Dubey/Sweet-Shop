@@ -8,6 +8,7 @@ import razorpay from "../assets/razorpay.webp";
 import { authDataContext } from "../contexts/AuthContext";
 import { shopDataContext } from "../contexts/ShopContext";
 import { getOptionPrice } from "../utils/pricing";
+import { isNonDeliverableProduct } from "../utils/delivery";
 
 const inputClassName =
   "w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition-colors focus:border-[#a5faf7] focus:ring-2 focus:ring-[#a5faf7]/15";
@@ -46,6 +47,9 @@ const PlaceOrder = () => {
   const subtotal = getCartAmount();
   const total = itemCount > 0 ? subtotal + delivery_Fee : 0;
   const hasUnavailableProducts = cartLines.some((line) => !line.product);
+  const hasNonDeliverableProducts = cartLines.some(
+    (line) => line.product && isNonDeliverableProduct(line.product),
+  );
 
   const onChangeHandler = (e) => {
     const { name, value } = e.target;
@@ -93,6 +97,8 @@ const PlaceOrder = () => {
       setSubmitError("One or more cart items are unavailable. Please update your cart and try again.");
       return;
     }
+
+    if (hasNonDeliverableProducts) return;
 
     setIsSubmitting(true);
     let checkoutOpened = false;
@@ -361,7 +367,7 @@ const PlaceOrder = () => {
 
               <button
                 type="submit"
-                disabled={isSubmitting || hasUnavailableProducts}
+                disabled={isSubmitting || hasUnavailableProducts || hasNonDeliverableProducts}
                 className="mt-7 w-full rounded-xl bg-[#a5faf7] px-6 py-3.5 font-bold text-[#0c2025] shadow-[0_0_18px_rgba(165,250,247,0.2)] transition hover:bg-[#a5faf7]/90 hover:shadow-[0_0_24px_rgba(165,250,247,0.35)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-56"
               >
                 {isSubmitting

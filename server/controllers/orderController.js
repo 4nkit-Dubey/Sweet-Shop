@@ -58,6 +58,11 @@ const buildOrderDetails = async (items, address) => {
       error.status = 400;
       throw error;
     }
+    if (String(product.subCategory).toLowerCase().replace(/[^a-z]/g, "") === "nondeliverable") {
+      const error = new Error("The order contains a non-deliverable product.");
+      error.status = 400;
+      throw error;
+    }
 
     const quantity = Number(item.quantity);
     const optionPrice = getPriceForOption(product, item.size);
