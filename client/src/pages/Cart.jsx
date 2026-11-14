@@ -5,6 +5,7 @@ import { shopDataContext } from "../contexts/ShopContext";
 import { useNavigate } from "react-router-dom";
 import { RiDeleteBin5Line } from "react-icons/ri";
 import CartTotal from "../components/CartTotal";
+import { getOptionPrice } from "../utils/pricing";
 
 const Cart = () => {
   const { products, currency, cartItem, updateQuantity } =
@@ -64,6 +65,7 @@ const Cart = () => {
                     (product) => product._id === item._id,
                   );
                   if (!productData) return null;
+                  const unitPrice = getOptionPrice(productData, item.size);
 
                   return (
                     <div
@@ -88,7 +90,7 @@ const Cart = () => {
                             </h3>
                             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm sm:gap-3">
                               <p className="font-semibold text-[#a5faf7]">
-                                {currency}{productData.price}
+                                {currency}{unitPrice}
                               </p>
                               <span className="rounded-lg border border-white/15 px-2.5 py-1 text-xs text-white/65 sm:text-sm">
                                 Size: {item.size}
@@ -125,7 +127,7 @@ const Cart = () => {
                           </label>
                           <p className="text-sm font-semibold text-white/80 sm:text-base">
                             <span className="mr-2 text-xs font-normal text-white/45">Item total</span>
-                            {currency}{productData.price * item.quantity}
+                            {currency}{unitPrice * item.quantity}
                           </p>
                         </div>
                       </div>

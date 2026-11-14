@@ -9,7 +9,7 @@ export const authDataContext = createContext();
 
 
 const AuthContext = ({ children }) => {
-  let serverUrl = "https://sweet-shop-backend-8srb.onrender.com";
+  const serverUrl = import.meta.env.VITE_SERVER_URL || "http://localhost:5000";
   let value = {
     serverUrl,
   };

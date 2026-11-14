@@ -1,10 +1,11 @@
 import uploadOnCloudinary from "../configs/cloudinary.js";
 import Product from "../models/productModel.js";
 import logger from "../utils/logger.js";
+import { getOptionPrices } from "../utils/productPricing.js";
 
 export const addProduct = async (req, res) => {
   try {
-    let { name, description, price, category, subCategory, quantity, bestSeller } = req.body;
+    let { name, description, price, sellingType, category, subCategory, quantity, bestSeller } = req.body;
     const imageFields = ["image1", "image2", "image3", "image4"];
 
     if (imageFields.some((field) => !req.files?.[field]?.[0])) {
@@ -16,8 +17,8 @@ export const addProduct = async (req, res) => {
     }
 
     const parsedPrice = Number(price);
-    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
-      return res.status(400).json({ message: "Price must be a valid non-negative number" });
+    if (!Number.isSafeInteger(parsedPrice) || parsedPrice <= 0) {
+      return res.status(400).json({ message: "Price must be a whole number greater than zero" });
     }
 
     let parsedQuantity;
@@ -31,6 +32,13 @@ export const addProduct = async (req, res) => {
       return res.status(400).json({ message: "Select at least one valid product quantity" });
     }
 
+    let prices;
+    try {
+      prices = getOptionPrices(sellingType, parsedPrice, parsedQuantity);
+    } catch (error) {
+      return res.status(400).json({ message: error.message });
+    }
+
     const [image1, image2, image3, image4] = await Promise.all(
       imageFields.map((field) => uploadOnCloudinary(req.files[field][0].path)),
     );
@@ -38,7 +46,10 @@ export const addProduct = async (req, res) => {
     let productData = {
       name,
       description,
-      price: parsedPrice,
+      price: Math.min(...prices.map((option) => option.price)),
+      basePrice: parsedPrice,
+      sellingType,
+      prices,
       category,
       subCategory,
       quantity: parsedQuantity,

@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { authDataContext } from "./AuthContext";
 import { userDataContext } from "./UserContext";
 import axios from "axios";
+import { getOptionPrice } from "../utils/pricing";
 
 export const shopDataContext = createContext();
 
@@ -108,7 +109,7 @@ const ShopContext = ({ children }) => {
       for (const item in cartItem[items]) {
         try {
           if (cartItem[items][item] >0) {
-            totalAmount += itemInfo.price * cartItem[items][item]; 
+            totalAmount += getOptionPrice(itemInfo, item) * cartItem[items][item];
           }
         } catch (error) {
           

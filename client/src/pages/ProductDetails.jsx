@@ -5,6 +5,7 @@ import { shopDataContext } from "../contexts/ShopContext";
 import { FaStar } from "react-icons/fa";
 import { FaStarHalfAlt } from "react-icons/fa";
 import RelatedProduct from "../components/RelatedProduct";
+import { getOptionPrice, getStartingPrice } from "../utils/pricing";
 
 const ProductDetails = () => {
   let { productId } = useParams();
@@ -110,7 +111,7 @@ const ProductDetails = () => {
             {/* Price */}
             <p className="text-3xl font-bold text-[#a5faf7]">
               {currency}
-              {productData.price}
+              {size ? getOptionPrice(productData, size) : `From ${getStartingPrice(productData)}`}
             </p>
 
             {/* Description */}
@@ -127,10 +128,14 @@ const ProductDetails = () => {
                 {productData.quantity.map((item, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setSize(item)}
                     className={`border border-white/20 py-2 px-4 rounded-xl text-sm font-medium transition-all duration-200 ${item === size ? "bg-[#a5faf7] text-[#0c2025]" : "bg-black/40 text-[#c3f6ca] hover:bg-[#a5faf7]/10 hover:border-[#a5faf7]/50"}`}
                   >
                     {item}
+                    {productData.sellingType === "weight" && (
+                      <span className="ml-2 text-xs">₹{getOptionPrice(productData, item)}</span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -187,7 +192,7 @@ const ProductDetails = () => {
           {/* Related products */}
           <RelatedProduct
             category={productData.category}
-            subcategory={productData.subcategory}
+            subCategory={productData.subCategory}
             currentProductId={productData._id}
           />
         </div>

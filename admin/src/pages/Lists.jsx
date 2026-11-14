@@ -100,7 +100,7 @@ const Lists = () => {
                             </span>
                           </td>
                           <td className="py-2.5 pr-3 text-sm font-semibold text-white/90">
-                            ₹{item.price}
+                            {item.sellingType === "weight" ? `₹${item.basePrice}/kg · From ₹${item.price}` : `₹${item.price}/piece`}
                           </td>
                           <td className="py-2.5 text-right">
                             <button
@@ -143,7 +143,7 @@ const Lists = () => {
                             {item.category}
                           </span>
                           <span className="text-[10px] font-semibold text-white/80">
-                            ₹{item.price}
+                            {item.sellingType === "weight" ? `₹${item.basePrice}/kg · From ₹${item.price}` : `₹${item.price}/piece`}
                           </span>
                         </div>
                       </div>

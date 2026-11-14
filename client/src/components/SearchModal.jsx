@@ -154,7 +154,7 @@ function SearchModal({ onClose }) {
                         </div>
                       </div>
                       <p className="text-[14px] font-bold text-[#823513] shrink-0">
-                        {currency}{item.price}
+                        {item.sellingType === "weight" ? `From ${currency}${item.price}` : `${currency}${item.price}`}
                       </p>
                     </div>
                   ))}

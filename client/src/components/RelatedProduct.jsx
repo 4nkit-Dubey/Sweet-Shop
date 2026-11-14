@@ -3,7 +3,7 @@ import { shopDataContext } from '../contexts/ShopContext'
 import Title from './Title'
 import Card from './Card'
 
-const RelatedProduct = ({ category, subcategory, currentProductId }) => {
+const RelatedProduct = ({ category, subCategory, currentProductId }) => {
     let { products } = useContext(shopDataContext);
     let [relatedProduct, setRelatedProduct] = useState([]);
 
@@ -11,11 +11,11 @@ const RelatedProduct = ({ category, subcategory, currentProductId }) => {
         if (products.length > 0) {
             let productsCopy = products.slice();
             productsCopy = productsCopy.filter((item) => category === item.category);
-            productsCopy = productsCopy.filter((item) => subcategory === item.subcategory);
+            productsCopy = productsCopy.filter((item) => subCategory === item.subCategory);
             productsCopy = productsCopy.filter((item) => currentProductId !== item._id);
             setRelatedProduct(productsCopy.slice(0, 4));
         }
-    }, [products, category, subcategory, currentProductId]);
+    }, [products, category, subCategory, currentProductId]);
 
     return (
         <div className="w-full bg-gradient-to-b from-[#0c2025] via-[#0f2a31] to-[#141414] py-10 sm:py-14">
@@ -26,7 +26,7 @@ const RelatedProduct = ({ category, subcategory, currentProductId }) => {
                     <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 md:gap-6 lg:gap-8 lg:grid-cols-4 xl:grid-cols-4">
                         {
                             relatedProduct.map((item, index) => (
-                                <Card key={index} id={item._id} name={item.name} price={item.price} image={item.image1} />
+                                <Card key={index} id={item._id} name={item.name} price={item.price} image={item.image1} sellingType={item.sellingType} subCategory={item.subCategory} />
                             ))
                         }
                     </div>

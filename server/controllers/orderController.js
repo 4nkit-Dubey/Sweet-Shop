@@ -8,6 +8,7 @@ import {
   verifyRazorpayPaymentSignature,
   verifyRazorpayWebhookSignature,
 } from "../utils/razorpayVerification.js";
+import { getPriceForOption } from "../utils/productPricing.js";
 
 const DELIVERY_FEE = 50;
 
@@ -59,11 +60,13 @@ const buildOrderDetails = async (items, address) => {
     }
 
     const quantity = Number(item.quantity);
-    subtotal += product.price * quantity;
+    const optionPrice = getPriceForOption(product, item.size);
+    subtotal += optionPrice * quantity;
     orderItems.push({
       ...product.toObject(),
       size: item.size,
       quantity,
+      price: optionPrice,
     });
   }
 

@@ -39,6 +39,8 @@ const BestSeller = () => {
             image={item.image1}
             id={item._id}
             price={item.price}
+            sellingType={item.sellingType}
+            subCategory={item.subCategory}
           />
         ))}
       </div>

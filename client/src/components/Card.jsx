@@ -2,9 +2,12 @@ import React, { useContext } from "react";
 import { shopDataContext } from "../contexts/ShopContext";
 import { useNavigate } from "react-router-dom";
 
-const Card = ({ name, image, id, price }) => {
+const Card = ({ name, image, id, price, sellingType, subCategory }) => {
   const { currency } = useContext(shopDataContext);
   const navigate = useNavigate();
+  const deliveryStatus = String(subCategory ?? "").toLowerCase().replace(/[^a-z]/g, "");
+  const isDeliverable = deliveryStatus === "deliverable";
+  const isNonDeliverable = deliveryStatus === "nondeliverable";
 
   return (
     <div
@@ -20,6 +23,16 @@ const Card = ({ name, image, id, price }) => {
         />
         {/* Subtle overlay on hover */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        {(isDeliverable || isNonDeliverable) && (
+          <span
+            aria-label={isDeliverable ? "Deliverable" : "Non-deliverable"}
+            className={`pointer-events-none absolute -right-8 top-4 z-10 flex h-7 w-[150px] rotate-[35deg] items-center justify-center border-y-2 border-white/80 text-[8px] font-extrabold tracking-[0.07em] text-white shadow-md ${
+              isDeliverable ? "bg-[#16834f]" : "bg-[#c92f2b]"
+            }`}
+          >
+            {isDeliverable ? "DELIVERABLE" : "NON-DELIVERABLE"}
+          </span>
+        )}
       </div>
 
       {/* Card footer */}
@@ -28,7 +41,7 @@ const Card = ({ name, image, id, price }) => {
           {name}
         </p>
         <p className="text-[#a5faf7] text-sm md:text-base font-bold">
-          {currency}{price}
+          {sellingType === "weight" ? `From ${currency}${price}` : `${currency}${price}`}
         </p>
       </div>
     </div>

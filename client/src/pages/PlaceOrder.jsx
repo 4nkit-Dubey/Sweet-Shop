@@ -7,6 +7,7 @@ import Title from "../components/Title";
 import razorpay from "../assets/razorpay.webp";
 import { authDataContext } from "../contexts/AuthContext";
 import { shopDataContext } from "../contexts/ShopContext";
+import { getOptionPrice } from "../utils/pricing";
 
 const inputClassName =
   "w-full rounded-xl border border-white/15 bg-black/20 px-4 py-3 text-sm text-white placeholder:text-white/40 outline-none transition-colors focus:border-[#a5faf7] focus:ring-2 focus:ring-[#a5faf7]/15";
@@ -397,7 +398,7 @@ const PlaceOrder = () => {
                         </p>
                       </div>
                       <p className="shrink-0 text-sm font-semibold text-[#a5faf7]">
-                        {currency}{product ? product.price * quantity : "—"}
+                        {currency}{product ? getOptionPrice(product, size) * quantity : "—"}
                       </p>
                     </div>
                   ))}

@@ -8,7 +8,8 @@ import { authDataContext } from "../context/AuthContext";
 import axios from "axios";
 import logger from "../utils/logger.js";
 
-const quantityOptions = ["1pcs","100g", "500g", "1kg", "2kg"];
+const quantityOptions = ["1pcs", "100g", "500g", "1kg", "2kg"];
+const getSellingType = (size) => (size === "1pcs" ? "pieces" : "weight");
 
 // Shared classes so every field looks the same
 const labelClass = "mb-1.5 block text-sm font-semibold text-[#a5faf7]";
@@ -25,6 +26,7 @@ const Add = () => {
   const [category, setCategory] = useState("Sweets");
   const [subcategory, setSubCategory] = useState("Deliverable");
   const [price, setPrice] = useState("");
+  const [sellingType, setSellingType] = useState("");
   const [bestseller, setBestseller] = useState(false);
   const [quantity, setQunatity] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
@@ -38,12 +40,21 @@ const Add = () => {
     { id: "image4", file: image4, setFile: setImage4 },
   ];
 
-  const toggleQuantity = (size) =>
-    setQunatity((prev) =>
-      prev.includes(size)
-        ? prev.filter((item) => item !== size)
-        : [...prev, size],
-    );
+  const toggleQuantity = (size) => {
+    const selectedType = getSellingType(size);
+    if (sellingType && sellingType !== selectedType) return;
+
+    if (quantity.includes(size)) {
+      const nextQuantity = quantity.filter((item) => item !== size);
+      setQunatity(nextQuantity);
+      if (nextQuantity.length === 0) setSellingType("");
+      return;
+    }
+
+    if (!sellingType) setPrice("");
+    setSellingType(selectedType);
+    setQunatity((current) => [...current, size]);
+  };
 
   const handleAddProduct = async (e) => {
     e.preventDefault();
@@ -54,7 +65,7 @@ const Add = () => {
       return;
     }
 
-    if (quantity.length === 0) {
+    if (!sellingType || quantity.length === 0) {
       setErrorMessage("Please select at least one product quantity.");
       return;
     }
@@ -71,6 +82,7 @@ const Add = () => {
       formData.append("category", category);
       formData.append("subCategory", subcategory);
       formData.append("price", price);
+      formData.append("sellingType", sellingType);
       formData.append("bestSeller", bestseller);
       formData.append("quantity", JSON.stringify(quantity));
 
@@ -84,6 +96,7 @@ const Add = () => {
         setCategory("Sweets");
         setSubCategory("Deliverable");
         setPrice("");
+        setSellingType("");
         setBestseller(false);
         setQunatity([]);
         setImage1(false);
@@ -191,8 +204,8 @@ const Add = () => {
               />
             </div>
 
-            {/* Category / Sub category / Price */}
-            <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Category / Sub category */}
+            <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="category" className={labelClass}>
                   Product category
@@ -223,16 +236,26 @@ const Add = () => {
                 </select>
               </div>
 
-              <div className="sm:col-span-2 lg:col-span-1">
+            </div>
+
+            {/* Base price */}
+            <div className="mb-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
                 <label htmlFor="price" className={labelClass}>
-                  Product price (₹)
+                  {sellingType === "weight"
+                    ? "Base price per kg (₹)"
+                    : sellingType === "pieces"
+                      ? "Price per piece (₹)"
+                      : "Price (₹) — select a quantity first"}
                 </label>
                 <input
                   type="number"
                   id="price"
-                  min="0"
-                  placeholder="e.g. 450"
+                  min="1"
+                  step="1"
+                  placeholder={sellingType === "weight" ? "e.g. 450" : "e.g. 50"}
                   className={fieldClass}
+                  disabled={!sellingType}
                   onChange={(e) => setPrice(e.target.value)}
                   value={price}
                   required
@@ -242,17 +265,21 @@ const Add = () => {
 
             {/* Quantity */}
             <div className="mb-5">
-              <p className={labelClass}>Product quantity</p>
-              <div className="flex flex-wrap gap-3">
+              <p className={labelClass}>Product quantity and selling type</p>
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                 {quantityOptions.map((size) => {
                   const selected = quantity.includes(size);
+                  const optionType = getSellingType(size);
+                  const disabled = Boolean(sellingType && sellingType !== optionType);
                   return (
                     <button
                       key={size}
                       type="button"
                       aria-pressed={selected}
+                      aria-disabled={disabled}
+                      disabled={disabled}
                       onClick={() => toggleQuantity(size)}
-                      className={`flex min-w-22 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-4 py-2 text-sm font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a5faf7] focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 active:scale-95 ${
+                      className={`flex min-w-20 flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a5faf7] focus-visible:ring-offset-2 focus-visible:ring-offset-black/60 active:scale-95 sm:flex-none sm:min-w-22 sm:px-4 ${disabled ? "cursor-not-allowed opacity-35" : ""} ${
                         selected
                           ? "border-[#a5faf7] bg-[#a5faf7] text-[#0c2025] shadow-lg shadow-[#a5faf7]/20"
                           : "border-white/30 bg-black/30 text-white/80 hover:border-white/70 hover:text-white"
@@ -267,8 +294,16 @@ const Add = () => {
               <p className="mt-2 text-xs text-white/60">
                 {quantity.length
                   ? `Selected: ${quantity.join(", ")}`
-                  : "Tap to select one or more sizes."}
+                  : "Choose 1pcs or one or more weight sizes. Pieces and weights cannot be mixed."}
               </p>
+              {sellingType === "weight" && quantity.length > 0 && Number(price) > 0 && (
+                <p className="mt-2 text-sm font-medium text-[#a5faf7]">
+                  Price preview: {quantity.map((size) => {
+                    const grams = size === "1kg" ? 1000 : size === "2kg" ? 2000 : Number(size.replace("g", ""));
+                    return `${size} ₹${Math.round(Number(price) * grams / 1000)}`;
+                  }).join(" · ")}
+                </p>
+              )}
             </div>
 
             {/* Bestseller */}

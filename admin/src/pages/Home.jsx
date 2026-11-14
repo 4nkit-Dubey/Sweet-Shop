@@ -378,7 +378,7 @@ const Home = () => {
                           </p>
                           <div className="mt-3 flex items-center justify-between">
                             <p className="font-bold text-[#a5faf7]">
-                              ₹ {product.price}
+                              {product.sellingType === "weight" ? `From ₹${product.price}` : `₹ ${product.price}`}
                             </p>
                             <span className="rounded-full border border-white/20 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-white/70">
                               {product.quantity?.length || 0} sizes
